@@ -29,7 +29,12 @@ There are no passwords, so keep it on a network you trust.
 | E or X | Eject; then Up opens the parachute |
 | M | Sound on / off |
 
-Phones and tablets get on-screen buttons.
+### Phones and tablets
+
+Open the network address on the device; the on-screen buttons appear by themselves.
+Turn the phone sideways for the biggest picture. You can slide your thumb between the
+two turn buttons, and **Eject** becomes **Chute** once you have bailed out. **Full screen**
+appears where the browser supports it. On an iPhone, use Share > Add to Home Screen.
 
 ## Rules
 

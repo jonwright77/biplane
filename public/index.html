@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10131c">
 <title>Biplane Duel</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
@@ -18,10 +21,18 @@
       <p id="error" role="alert"></p>
     </form>
   </div>
-  <div id="touch" hidden>
-    <span><button data-k="1">&#8634;</button><button data-k="2">&#8635;</button></span>
-    <span><button data-k="8">&minus;</button><button data-k="4">+</button></span>
-    <span><button data-k="32">Eject</button><button data-k="16">Fire</button></span>
+  <div class="pad" id="pad-left">
+    <button data-k="8" aria-label="Throttle down">&minus;</button>
+    <button data-k="4" aria-label="Throttle up">+</button>
+    <span class="caption">Throttle</span>
+    <button class="big" data-k="1" aria-label="Turn anticlockwise">&#8634;</button>
+    <button class="big" data-k="2" aria-label="Turn clockwise">&#8635;</button>
+  </div>
+  <div class="pad" id="pad-right">
+    <button class="small" id="sound">Sound on</button>
+    <button class="small" id="fullscreen">Full screen</button>
+    <button class="wide" id="eject" data-k="32">Eject</button>
+    <button class="wide big" id="fire" data-k="16">Fire</button>
   </div>
   <p id="help">
     <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> turn</span>

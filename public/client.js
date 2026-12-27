@@ -5,7 +5,7 @@ const DELAY = 60; // ms of interpolation, enough to hide ordinary wifi jitter
 const TEAM = ['#ee3322', '#3355ee'];
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
 const form = document.getElementById('login'), nameInput = document.getElementById('name');
-const errorBox = document.getElementById('error'), touch = document.getElementById('touch');
+const errorBox = document.getElementById('error'), root = document.documentElement;
 
 /* ---------- pixel font (3x5, one octal digit per row) ---------- */
 const FONT = { A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755',
@@ -209,10 +209,11 @@ function connect() {
     if (msg.t === 'state') onState(msg);
     else if (msg.t === 'welcome') {
       slot = msg.slot; connected = true; form.hidden = true; nameInput.blur();
-      touch.hidden = !matchMedia('(pointer: coarse)').matches;
+      root.classList.add('flying');
       sendKeys(true);
     } else if (msg.t === 'error') {
-      callsign = null; errorBox.textContent = msg.message; form.hidden = false; ws.close();
+      callsign = null; errorBox.textContent = msg.message; form.hidden = false;
+      root.classList.remove('flying'); ws.close();
     }
   };
   ws.onclose = () => {
@@ -240,10 +241,11 @@ form.addEventListener('submit', e => {
   if (!callsign) return;
   try { localStorage.setItem('callsign', callsign); } catch { /* private mode */ }
   startAudio();
+  nameInput.blur(); // puts the on-screen keyboard away
   connect();
 });
 try { nameInput.value = localStorage.getItem('callsign') || ''; } catch { /* private mode */ }
-nameInput.focus();
+if (!matchMedia('(pointer: coarse)').matches) nameInput.focus();
 
 /* ---------- input ---------- */
 const BINDINGS = { ArrowLeft: 1, KeyA: 1, ArrowRight: 2, KeyD: 2, ArrowUp: 4, KeyW: 4, ArrowDown: 8, KeyS: 8,
@@ -261,7 +263,7 @@ const heldKeys = {};
 addEventListener('keydown', e => {
   if (!form.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   startAudio();
-  if (e.code === 'KeyM' && !e.repeat) muted = !muted;
+  if (e.code === 'KeyM' && !e.repeat) toggleSound();
   const bit = BINDINGS[e.code];
   if (!bit) return;
   e.preventDefault();
@@ -269,15 +271,66 @@ addEventListener('keydown', e => {
   sendKeys();
 });
 addEventListener('keyup', e => { held.delete(heldKeys[e.code]); sendKeys(); });
-addEventListener('blur', () => { held.clear(); sendKeys(); });
-for (const button of touch.querySelectorAll('button')) {
-  const key = { bit: Number(button.dataset.k) };
-  button.addEventListener('pointerdown', e => {
-    e.preventDefault(); startAudio(); button.setPointerCapture(e.pointerId); held.add(key); sendKeys();
-  });
-  for (const type of ['pointerup', 'pointercancel']) button.addEventListener(type, () => { held.delete(key); sendKeys(); });
-  button.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', () => { held.clear(); fingers.clear(); showFingers(); });
+
+/* ---------- touch ---------- */
+let touchMode = false;
+const ejectButton = document.getElementById('eject'), soundButton = document.getElementById('sound');
+const fullscreenButton = document.getElementById('fullscreen');
+function enableTouch() { touchMode = true; root.classList.add('touch'); }
+if (matchMedia('(pointer: coarse)').matches) enableTouch();
+// Touchscreen laptops report a mouse as the main pointer, so also switch on first touch.
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); });
+
+// Each finger owns whichever button is under it, so a thumb can slide between turns.
+const fingers = new Map();
+function moveFinger(e) {
+  const old = fingers.get(e.pointerId);
+  const button = document.elementFromPoint(e.clientX, e.clientY)?.closest('button[data-k]') || null;
+  if (old && old.button === button) return;
+  if (old) held.delete(old);
+  const finger = { button, bit: button ? Number(button.dataset.k) : 0 };
+  fingers.set(e.pointerId, finger);
+  if (button) held.add(finger);
+  showFingers();
 }
+function liftFinger(e) {
+  if (!fingers.has(e.pointerId)) return;
+  held.delete(fingers.get(e.pointerId));
+  fingers.delete(e.pointerId);
+  showFingers();
+}
+function showFingers() {
+  const down = new Set([...fingers.values()].map(f => f.button));
+  for (const b of document.querySelectorAll('button[data-k]')) b.classList.toggle('down', down.has(b));
+  sendKeys();
+}
+for (const pad of document.querySelectorAll('.pad')) {
+  pad.addEventListener('pointerdown', e => {
+    if (e.target.closest('.small')) return;
+    e.preventDefault();
+    startAudio();
+    moveFinger(e);
+  });
+  pad.addEventListener('contextmenu', e => e.preventDefault());
+}
+addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) moveFinger(e); });
+addEventListener('pointerup', e => { if (e.pointerType === 'touch') startAudio(); liftFinger(e); });
+addEventListener('pointercancel', liftFinger);
+
+function toggleSound() {
+  muted = !muted;
+  soundButton.textContent = muted ? 'Sound off' : 'Sound on';
+}
+soundButton.addEventListener('click', toggleSound);
+fullscreenButton.hidden = !document.fullscreenEnabled; // iPhones don't offer it to web pages
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) return await document.exitFullscreen();
+    await root.requestFullscreen({ navigationUI: 'hide' });
+    await screen.orientation.lock('landscape');
+  } catch { /* not every browser can lock the orientation */ }
+});
 
 /* ---------- interpolation ---------- */
 const mix = (a, b, f) => a + (b - a) * f;
@@ -325,25 +378,25 @@ function drawHud(s) {
   text('-', W / 2, 238, '#777', 3, 'center');
 }
 function drawMessages(s) {
-  const me = s.players[slot];
+  const me = s.players[slot], small = touchMode ? 2 : 1; // phone screens need bigger lettering
   if (s.phase === 'waiting') {
     banner('WAITING FOR AN OPPONENT', 50, '#ff0', 2);
-    banner('PRACTISE WHILE YOU WAIT', 66, '#fff', 1);
+    banner('PRACTISE WHILE YOU WAIT', 66, '#fff', small);
   } else if (s.phase === 'countdown') {
     banner(String(s.timer), 60, '#ff0', 8);
     banner('FIRST TO 10', 110, '#fff', 2);
   } else if (s.phase === 'over') {
     banner(`${s.players[s.winner].name} WINS!`, 60, '#ff0', 3);
-    if (me) banner(me.ready ? 'WAITING FOR THE OTHER PILOT' : 'PRESS FIRE FOR A REMATCH', 86, '#fff', 1);
+    if (me) banner(me.ready ? 'WAITING FOR THE OTHER PILOT' : 'PRESS FIRE FOR A REMATCH', 86, '#fff', small);
   }
-  if (slot < 0) banner('SPECTATING - YOU ARE NEXT IN LINE', 6, '#fff', 1);
+  if (slot < 0) banner('SPECTATING - YOU ARE NEXT IN LINE', 6, '#fff', small);
   else if (me && s.phase !== 'over') {
     let hint = '';
-    if (me.mode === 'pilot') hint = me.ground ? 'WALK TO THE HANGAR' : me.chute ? '' : 'UP: OPEN PARACHUTE';
+    if (me.mode === 'pilot') hint = me.ground ? 'WALK TO THE HANGAR' : me.chute ? '' : touchMode ? 'TAP CHUTE!' : 'UP: OPEN PARACHUTE';
     else if (me.mode === 'plane' && me.ground && s.phase !== 'countdown') {
-      hint = me.speed <= 42 ? 'UP: THROTTLE' : Math.cos(me.a) > 0 ? 'LEFT: LIFT OFF' : 'RIGHT: LIFT OFF';
+      hint = me.speed <= 42 ? (touchMode ? 'HOLD + THROTTLE' : 'UP: THROTTLE') : Math.cos(me.a) > 0 ? 'LEFT: LIFT OFF' : 'RIGHT: LIFT OFF';
     }
-    if (hint) banner(hint, 150, '#fff', 1);
+    if (hint) banner(hint, 150, '#fff', small);
   }
 }
 
@@ -390,6 +443,13 @@ function frame(now) {
   const t = s ? s.time / 1000 : now / 1000;
   drawCloud((70 + t * 5) % W, 62, 1);
   drawCloud((230 + t * 3) % W, 112, 1);
+
+  // Once you have bailed out, the eject button opens the parachute instead.
+  const bailedOut = s?.players[slot]?.mode === 'pilot';
+  if (bailedOut !== (ejectButton.dataset.k === String(KEY.UP))) {
+    ejectButton.dataset.k = bailedOut ? KEY.UP : KEY.EJECT;
+    ejectButton.textContent = bailedOut ? 'Chute' : 'Eject';
+  }
 
   if (s) { drawHud(s); drawMessages(s); }
   else {
