@@ -1,0 +1,12 @@
+{
+  "name": "biplane-duel",
+  "version": "1.0.0",
+  "description": "Two-player networked biplane dogfight, after the 1989 Amiga game",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}

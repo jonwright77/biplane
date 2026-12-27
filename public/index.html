@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Biplane Duel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div id="screen">
+    <canvas id="game" width="320" height="256" aria-label="Biplane Duel game screen"></canvas>
+    <form id="login">
+      <label for="name">Callsign</label>
+      <input id="name" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <button>Take off</button>
+      <p id="error" role="alert"></p>
+    </form>
+  </div>
+  <div id="touch" hidden>
+    <span><button data-k="1">&#8634;</button><button data-k="2">&#8635;</button></span>
+    <span><button data-k="8">&minus;</button><button data-k="4">+</button></span>
+    <span><button data-k="32">Eject</button><button data-k="16">Fire</button></span>
+  </div>
+  <p id="help">
+    <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> turn</span>
+    <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> throttle</span>
+    <span><kbd>Space</kbd> fire</span>
+    <span><kbd>E</kbd> eject, then <kbd>&uarr;</kbd> parachute</span>
+    <span><kbd>M</kbd> sound</span>
+  </p>
+</main>
+<script src="client.js"></script>
+</body>
+</html>
