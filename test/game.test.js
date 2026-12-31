@@ -38,6 +38,53 @@ test('climbing vertically stalls, and the plane recovers if high enough', () => 
   assert.ok(stalled && recovered);
 });
 
+test('stall: airspeed below the stall speed drops the nose and the plane sinks', () => {
+  const g = match();
+  const p = airborne(g, 0, { x: 100, y: 60, angle: 0, speed: 20, throttle: 0 });
+  g.step(1 / 60);
+  assert.equal(p.stalled, true, 'too slow to fly');
+  const y0 = p.y, a0 = p.angle;
+  run(g, 0.3);
+  assert.ok(p.angle > a0 + 0.3, 'the nose falls towards the ground');
+  assert.ok(p.y > y0, 'and the plane sinks');
+  assert.ok(p.sink > 10, `sink=${p.sink}`);
+});
+
+test('stall: throttle and a dive recover it above the recovery speed', () => {
+  const g = match();
+  const p = airborne(g, 0, { x: 100, y: 60, angle: 0, speed: 20, throttle: 0 });
+  g.step(1 / 60);
+  assert.equal(p.stalled, true);
+  g.setKeys(0, KEY.UP);
+  run(g, 2);
+  assert.equal(p.stalled, false);
+  assert.ok(p.speed > T.recoverSpeed, `speed=${p.speed}`);
+  assert.equal(p.mode, 'plane', 'it got away with it');
+});
+
+test('stall: a stalled plane cannot land — it crashes for a point', () => {
+  const g = match();
+  const p = airborne(g, 0, { x: 100, y: GROUND - 14, angle: 0.05, speed: 20, throttle: 0 });
+  g.step(1 / 60);
+  assert.equal(p.stalled, true);
+  run(g, 2);
+  assert.equal(p.mode, 'dead');
+  assert.equal(g.players[1].score, 1);
+});
+
+test('stall: taxiing slowly on the ground never stalls', () => {
+  const g = match();
+  const p = g.players[0];
+  run(g, 0.45, () => g.setKeys(0, KEY.UP));
+  assert.equal(p.grounded, true);
+  assert.ok(p.speed < T.stallSpeed, `speed=${p.speed}`);
+  assert.equal(p.stalled, false);
+  run(g, 1.5, () => g.setKeys(0, KEY.DOWN));
+  assert.equal(p.grounded, true);
+  assert.ok(p.speed < 1);
+  assert.equal(p.stalled, false);
+});
+
 test('shallow touchdown lands and repairs; steep one crashes', () => {
   let g = match();
   let p = airborne(g, 0, { x: 200, y: 215, angle: 0.2, speed: 60, throttle: 0, hp: 1 });

@@ -31,15 +31,20 @@ There are no passwords, so keep it on a network you trust.
 
 ### Phones and tablets
 
-Open the network address on the device; the on-screen buttons appear by themselves.
-Turn the phone sideways for the biggest picture. You can slide your thumb between the
-two turn buttons, and **Eject** becomes **Chute** once you have bailed out. **Full screen**
-appears where the browser supports it. On an iPhone, use Share > Add to Home Screen.
+The game fills the screen and the controls float on top as faint, see-through round
+buttons: a thumb pad bottom-left (turn and throttle) and **Fire** / **Eject**
+bottom-right. Slide a thumb between buttons to change control mid-turn, and **Eject**
+becomes **Chute** once you have bailed out. **SOUND** and **FULL** sit in the top-right
+corner (Full screen needs a browser that offers it — iPhones don't; use Share > Add to
+Home Screen instead). Turn the phone sideways for the biggest picture.
 
 ## Rules
 
 - **Take off:** throttle up, then pull the nose up once you have speed.
-- **Stalling:** climb too steeply and you stall. Let the nose drop to regain speed.
+- **Stalling:** let the airspeed fall below the stall speed (or climb too steeply) and
+  you stall: the nose drops, the plane sinks and the controls go sluggish. Dive with
+  throttle to get the speed back above the recovery speed — a stalled plane will not
+  land, it crashes.
 - **Damage:** three hits destroy a plane. Land gently and stop to be repaired.
 - **Ejecting:** glide down, walk to the hangar and you get a new plane at no cost.
 - **Scoring:** 1 point when your opponent is shot down or crashes, 2 for shooting

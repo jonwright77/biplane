@@ -1,5 +1,5 @@
 'use strict';
-const W = 320, H = 256, GROUND = 226, MAX_HP = 3;
+const W = 320, H = 256, GROUND = 226, MAX_HP = 3, STALL_WARN = 32;
 const KEY = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, FIRE: 16, EJECT: 32 };
 const DELAY = 60; // ms of interpolation, enough to hide ordinary wifi jitter
 const TEAM = ['#ee3322', '#3355ee'];
@@ -302,12 +302,11 @@ function liftFinger(e) {
 }
 function showFingers() {
   const down = new Set([...fingers.values()].map(f => f.button));
-  for (const b of document.querySelectorAll('button[data-k]')) b.classList.toggle('down', down.has(b));
+  for (const b of document.querySelectorAll('button[data-k]')) b.classList.toggle('pressed', down.has(b));
   sendKeys();
 }
 for (const pad of document.querySelectorAll('.pad')) {
   pad.addEventListener('pointerdown', e => {
-    if (e.target.closest('.small')) return;
     e.preventDefault();
     startAudio();
     moveFinger(e);
@@ -320,7 +319,8 @@ addEventListener('pointercancel', liftFinger);
 
 function toggleSound() {
   muted = !muted;
-  soundButton.textContent = muted ? 'Sound off' : 'Sound on';
+  soundButton.classList.toggle('off', muted);
+  soundButton.setAttribute('aria-pressed', String(muted));
 }
 soundButton.addEventListener('click', toggleSound);
 fullscreenButton.hidden = !document.fullscreenEnabled; // iPhones don't offer it to web pages
@@ -391,12 +391,17 @@ function drawMessages(s) {
   }
   if (slot < 0) banner('SPECTATING - YOU ARE NEXT IN LINE', 6, '#fff', small);
   else if (me && s.phase !== 'over') {
-    let hint = '';
+    let hint = '', color = '#fff';
     if (me.mode === 'pilot') hint = me.ground ? 'WALK TO THE HANGAR' : me.chute ? '' : touchMode ? 'TAP CHUTE!' : 'UP: OPEN PARACHUTE';
     else if (me.mode === 'plane' && me.ground && s.phase !== 'countdown') {
       hint = me.speed <= 42 ? (touchMode ? 'HOLD + THROTTLE' : 'UP: THROTTLE') : Math.cos(me.a) > 0 ? 'LEFT: LIFT OFF' : 'RIGHT: LIFT OFF';
+    } else if (me.mode === 'plane' && !me.ground) {
+      if (me.stalled) {
+        hint = 'STALL - NOSE DOWN TO RECOVER';
+        color = Math.floor(performance.now() / 220) % 2 ? '#f44' : '#fff';
+      } else if (me.speed < STALL_WARN) { hint = 'LOW SPEED'; color = '#ff0'; }
     }
-    if (hint) banner(hint, 150, '#fff', small);
+    if (hint) banner(hint, 150, color, small);
   }
 }
 

@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#10131c">
 <title>Biplane Duel</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
@@ -21,19 +22,24 @@
       <p id="error" role="alert"></p>
     </form>
   </div>
-  <div class="pad" id="pad-left">
-    <button data-k="8" aria-label="Throttle down">&minus;</button>
-    <button data-k="4" aria-label="Throttle up">+</button>
-    <span class="caption">Throttle</span>
-    <button class="big" data-k="1" aria-label="Turn anticlockwise">&#8634;</button>
-    <button class="big" data-k="2" aria-label="Turn clockwise">&#8635;</button>
+
+  <!-- transparent controls floating over the game (touch only) -->
+  <div class="pad" id="pad-left" aria-label="Flight controls">
+    <button class="rnd up"   data-k="4" aria-label="Throttle up">&#9650;</button>
+    <button class="rnd left" data-k="1" aria-label="Turn anticlockwise">&#9664;</button>
+    <button class="rnd right" data-k="2" aria-label="Turn clockwise">&#9654;</button>
+    <button class="rnd down" data-k="8" aria-label="Throttle down">&#9660;</button>
   </div>
   <div class="pad" id="pad-right">
-    <button class="small" id="sound">Sound on</button>
-    <button class="small" id="fullscreen">Full screen</button>
-    <button class="wide" id="eject" data-k="32">Eject</button>
-    <button class="wide big" id="fire" data-k="16">Fire</button>
+    <button class="rnd eject" id="eject" data-k="32">Eject</button>
+    <button class="rnd fire" id="fire" data-k="16">Fire</button>
   </div>
+
+  <div id="minis">
+    <button class="mini" id="sound">SOUND</button>
+    <button class="mini" id="fullscreen">FULL</button>
+  </div>
+
   <p id="help">
     <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> turn</span>
     <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> throttle</span>
@@ -42,6 +48,6 @@
     <span><kbd>M</kbd> sound</span>
   </p>
 </main>
-<script src="client.js"></script>
+<script src="client.js?v=3"></script>
 </body>
 </html>
